@@ -77,6 +77,12 @@ S = {
                           "en": "Couldn't reach the text-to-speech service from here — here is the message text only:"},
     "voice_spoken_note": {"ar": "(تُنطق هذه الرسالة باللهجة الكويتية)", "en": "(This message is spoken in Kuwaiti dialect)"},
     "add_med_expander": {"ar": "+ إضافة دواء", "en": "+ Add medication"},
+    "custom_voice_title": {"ar": "جرّب صوت رسالتك الخاصة", "en": "Try your own voice message"},
+    "custom_voice_sub": {"ar": "اكتب أي رسالة واستمع لها بصوت واضح — عربي أو إنجليزي حسب اللغة الحالية.",
+                          "en": "Type any message and hear it read aloud — in Arabic or English, matching the current language."},
+    "custom_voice_ph": {"ar": "اكتب رسالة التذكير هنا...", "en": "Type a reminder message here..."},
+    "custom_voice_play": {"ar": "🔊 شغّل الصوت", "en": "🔊 Play voice"},
+    "custom_voice_warn": {"ar": "اكتب رسالة أولاً.", "en": "Type a message first."},
     "med_name": {"ar": "اسم الدواء", "en": "Medication name"},
     "med_dose": {"ar": "الجرعة (ملغ)", "en": "Dose (mg)"},
     "med_dose_ph": {"ar": "مثال: 10", "en": "e.g. 10"},
@@ -101,7 +107,6 @@ S = {
     "diastolic": {"ar": "الانبساطي", "en": "Diastolic"},
     "pulse": {"ar": "النبض (اختياري)", "en": "Pulse (optional)"},
     "edu_title": {"ar": "التوعية الصحية", "en": "Health education"},
-    "edu_badge": {"ar": "قريباً — هذا القسم لسه قيد الإعداد", "en": "Coming soon — this section is still in progress"},
     "edu_intro": {"ar": "بيصير فيه محتوى قصير ومبسط، بلهجتنا، يرد على الأفكار اللي سمعناها من المرضى والدراسات، بدون ما يحرج أو ينتقد حد",
                   "en": "Short, simple content, in our own dialect, that answers the concerns we've heard from patients and the evidence — without shaming or judging anyone"},
     "back_hint": {"ar": "الرجوع", "en": "Back"},
@@ -165,20 +170,26 @@ NAME_LABEL = {
     "metformin": {"ar": "ميتفورمين", "en": "Metformin"},
     "amlodipine": {"ar": "أملوديبين", "en": "Amlodipine"},
     "atorvastatin": {"ar": "أتورفاستاتين", "en": "Atorvastatin"},
+    "losartan": {"ar": "لوسارتان", "en": "Losartan"},
+    "aspirin": {"ar": "أسبرين", "en": "Aspirin"},
 }
 
-# Kuwaiti-dialect reminder scripts (always spoken/shown in Arabic — that is
-# the point of the feature), with a short English gloss so an English-reading
-# user still knows what is being said.
+# Kuwaiti-dialect reminder scripts, spoken in Arabic when the app is in Arabic.
 KUWAITI_SCRIPT = {
     "metformin": f"يبه {PATIENT_NAME_AR}، هذا وقت دوا السكر. الحبة البيضة، حبة وحدة بعد الفطور.",
     "amlodipine": f"يبه {PATIENT_NAME_AR}، الحين وقت دوا الضغط. الحبة الزهري، حبة وحدة بعد الغدا.",
     "atorvastatin": f"يبه {PATIENT_NAME_AR}، قبل لا تنام خذ دوا الكولسترول. الحبة الصفرا، حبة وحدة.",
+    "losartan": f"يبه {PATIENT_NAME_AR}، هذا دوا ثاني للضغط. الحبة الزرقاء، حبة وحدة قبل النوم.",
+    "aspirin": f"يبه {PATIENT_NAME_AR}، لا تنسى حبة الأسبرين اللي تحمي قلبك. الحبة البرتقالية، حبة وحدة بعد الفطور.",
 }
+# Standard-English scripts, spoken in a standard English voice when the app
+# is in English (same wording also shown as an on-screen caption).
 ENGLISH_GLOSS = {
-    "metformin": "\u201cTime for your blood sugar medicine — one white pill after breakfast.\u201d",
-    "amlodipine": "\u201cTime for your blood pressure medicine — one pink pill after lunch.\u201d",
-    "atorvastatin": "\u201cBefore you sleep, take your cholesterol medicine — one yellow pill.\u201d",
+    "metformin": "Time for your blood sugar medicine — one white pill after breakfast.",
+    "amlodipine": "Time for your blood pressure medicine — one pink pill after lunch.",
+    "atorvastatin": "Before you sleep, take your cholesterol medicine — one yellow pill.",
+    "losartan": "This is your second blood pressure medicine — one blue pill before bed.",
+    "aspirin": "Don't forget your aspirin, which protects your heart — one orange pill after breakfast.",
 }
 
 EDU_TOPICS = [
@@ -190,8 +201,9 @@ EDU_TOPICS = [
      "hint": {"ar": "كيف نظبط المواعيد وقت الصيام بأمان", "en": "How to safely adjust timing during fasting"}},
 ]
 
-# Full working sample for the first education topic: real text + a spoken
-# version in Kuwaiti dialect, so the education section isn't only a mock-up.
+# Full bilingual content for all three education topics, each with a spoken
+# version (Kuwaiti dialect in Arabic, standard voice in English), so the whole
+# education section is a working sample rather than a mock-up.
 EDU_CONTENT = {
     0: {
         "ar": (
@@ -208,6 +220,39 @@ EDU_CONTENT = {
             "on it like an addiction — the medicine is simply doing a job your body can't do on its "
             "own right now. What actually causes harm is stopping suddenly, because sugar and pressure "
             "can spike fast. So think of your medicine as a friend, not an enemy."
+        ),
+    },
+    1: {
+        "ar": (
+            "وايد مرضى يحسون بالحرج أو الخوف لما الدكتور يقول لازم تبدأ إبر الإنسولين. "
+            "بس هذا ما يعني إنك فشلت أو إن حالتك ساءت — السكري مرض يتغير مع الوقت، "
+            "والجسم بعد فترة يحتاج مساعدة زيادة عشان يضبط السكر. الإنسولين نفس الحبوب، "
+            "بس أدق في التحكم، ووايد ناس يعيشون حياة طبيعية وصحية وهم على الإبرة. "
+            "الخوف من الإبرة طبيعي بالأول، بس مع الممرضة بتتعلم الطريقة الصح بسرعة."
+        ),
+        "en": (
+            "Many patients feel embarrassed or afraid when their doctor says they need to start "
+            "insulin. But that doesn't mean you've failed or that things got worse — diabetes "
+            "changes over time, and the body sometimes needs extra help to control blood sugar. "
+            "Insulin works like the pills, just more precise, and plenty of people live full, "
+            "healthy lives while using it. Needle anxiety is normal at first, but your nurse will "
+            "walk you through the right technique quickly."
+        ),
+    },
+    2: {
+        "ar": (
+            "إذا تصوم — رمضان أو أي صيام ثاني — لازم تحكي مع الدكتور أو الممرضة قبل لا تبدأ، "
+            "عشان نظبط مواعيد الدوا وما يصير انخفاض أو ارتفاع مفاجئ بالسكر. بعض الأدوية تنقل "
+            "وقتها للفطور والسحور بدل وسط النهار، وبعضها يحتاج تعديل الجرعة مؤقتاً. الشي الأهم: "
+            "لا توقف أي دوا لحالك، وإذا حسيت بدوخة أو تعرق بارد وانت صايم، فك صيامك على طول وقيس السكر."
+        ),
+        "en": (
+            "If you plan to fast — during Ramadan or any other fast — talk to your doctor or nurse "
+            "beforehand so your medicine timing can be adjusted safely, without sudden drops or "
+            "spikes in blood sugar. Some medicines simply move to iftar and suhoor instead of "
+            "midday, while others may need a temporary dose change. Most important: never stop a "
+            "medicine on your own, and if you feel dizzy or break into a cold sweat while fasting, "
+            "break your fast right away and check your sugar."
         ),
     },
 }
@@ -228,6 +273,8 @@ def init_state():
             {"id": 1, "name_key": "metformin", "dose_mg": 500, "color_key": "white", "time": "08:00"},
             {"id": 2, "name_key": "amlodipine", "dose_mg": 5, "color_key": "pink", "time": "12:00"},
             {"id": 3, "name_key": "atorvastatin", "dose_mg": 20, "color_key": "yellow", "time": "21:00"},
+            {"id": 4, "name_key": "losartan", "dose_mg": 50, "color_key": "blue", "time": "22:00"},
+            {"id": 5, "name_key": "aspirin", "dose_mg": 81, "color_key": "orange", "time": "08:00"},
         ],
         "glucose_log": [
             {"type": "fasting", "value": 110, "when_ar": "اليوم — ٧:٠٠ ص", "when_en": "Today — 7:00 AM"},
@@ -239,7 +286,7 @@ def init_state():
             {"sys": 145, "dia": 92, "pulse": 80, "when_ar": "أمس — مساءً", "when_en": "Yesterday — Evening"},
             {"sys": 132, "dia": 85, "pulse": 76, "when_ar": "أمس — صباحاً", "when_en": "Yesterday — Morning"},
         ],
-        "next_med_id": 4,
+        "next_med_id": 6,
         "tts_cache": {},
     }
     for k, v in defaults.items():
@@ -275,23 +322,25 @@ def bp_dot(sys_v, dia_v):
     return RED
 
 
-def synth_voice(text):
-    """Try to generate real Arabic speech audio for the reminder text.
-    Falls back to showing the text only if TTS is unreachable (e.g. no
-    outbound internet in this sandbox)."""
+def synth_voice(text, lang="ar"):
+    """Try to generate real speech audio for the given text, in a standard
+    Arabic or English voice depending on `lang`. Falls back to showing the
+    text only if TTS is unreachable (e.g. no outbound internet in this
+    sandbox)."""
     cache = st.session_state.tts_cache
-    if text in cache:
-        return cache[text]
+    key = (text, lang)
+    if key in cache:
+        return cache[key]
     try:
         from gtts import gTTS
         buf = io.BytesIO()
-        gTTS(text=text, lang="ar").write_to_fp(buf)
+        gTTS(text=text, lang=lang).write_to_fp(buf)
         buf.seek(0)
         audio_bytes = buf.read()
-        cache[text] = audio_bytes
+        cache[key] = audio_bytes
         return audio_bytes
     except Exception:
-        cache[text] = None
+        cache[key] = None
         return None
 
 
@@ -643,22 +692,17 @@ def screen_medications():
                 unsafe_allow_html=True,
             )
             if st.button(tr("play_voice_reminder"), key=f"play_{med['id']}", use_container_width=True):
-                script = KUWAITI_SCRIPT.get(name_key) or med.get("kuwaiti") or f"{name} — {med['dose_mg']} {unit}"
+                if lang == "ar":
+                    script = KUWAITI_SCRIPT.get(name_key) or med.get("kuwaiti") or f"{name} — {med['dose_mg']} {unit}"
+                else:
+                    script = (ENGLISH_GLOSS.get(name_key) or med.get("english")
+                              or f"Time for your {name} medicine — {med['dose_mg']} {unit}.")
                 with st.spinner(tr("preparing_voice")):
-                    audio = synth_voice(script)
+                    audio = synth_voice(script, lang=lang)
                 if audio:
                     st.audio(audio, format="audio/mp3")
-                    if lang == "en":
-                        gloss = ENGLISH_GLOSS.get(name_key)
-                        if gloss:
-                            st.caption(f"{tr('voice_spoken_note')}: {gloss}")
                 else:
-                    note = tr("voice_unreachable")
-                    st.info(f"{note}\n\n«{script}»")
-                    if lang == "en":
-                        gloss = ENGLISH_GLOSS.get(name_key)
-                        if gloss:
-                            st.caption(gloss)
+                    st.info(f"{tr('voice_unreachable')}\n\n«{script}»")
 
     with st.expander(tr("add_med_expander")):
         name = st.text_input(tr("med_name"), key="new_med_name")
@@ -676,12 +720,36 @@ def screen_medications():
                     "color_key": color_key,
                     "time": t,
                     "kuwaiti": f"يبه {PATIENT_NAME_AR}، وقت دوا {name}. الحبة {COLOR_LABEL[color_key]['ar']}، {dose} {unit}.",
+                    "english": f"Time for your {name} medicine — one {COLOR_LABEL[color_key]['en'].lower()} pill, {dose} {unit}.",
                 })
                 st.session_state.next_med_id += 1
                 st.toast(tr("saved_toast"), icon="✅")
                 st.rerun()
             else:
                 st.warning(tr("med_warn_fill"))
+
+    st.write("")
+    st.markdown(
+        f"<div class='rf-card'>"
+        f"<div style='font-weight:800;color:{INK};font-size:14.5px'>{tr('custom_voice_title')}</div>"
+        f"<p class='rf-sub' style='margin-top:4px;line-height:1.7'>{tr('custom_voice_sub')}</p>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+    custom_text = st.text_input(tr("custom_voice_ph"), key="custom_voice_text", label_visibility="collapsed",
+                                 placeholder=tr("custom_voice_ph"))
+    if st.button(tr("custom_voice_play"), key="play_custom_voice", use_container_width=True):
+        typed = (custom_text or "").strip()
+        if typed:
+            with st.spinner(tr("preparing_voice")):
+                audio = synth_voice(typed, lang=lang)
+            if audio:
+                st.audio(audio, format="audio/mp3")
+            else:
+                st.info(f"{tr('voice_unreachable')}\n\n«{typed}»")
+        else:
+            st.warning(tr("custom_voice_warn"))
+
     bottom_nav("medications")
 
 
@@ -794,37 +862,26 @@ def screen_education():
         unsafe_allow_html=True,
     )
 
-    # First topic: a fully working sample — real text plus a spoken version
-    # in Kuwaiti dialect, the same voice mechanism the medications screen uses.
-    topic0 = EDU_TOPICS[0]
-    content0 = EDU_CONTENT[0]
-    st.markdown(
-        f"<div class='rf-card'>"
-        f"<span class='rf-badge' style='background:#DCEFE4;color:{GREEN}'>{tr('edu_available_badge')}</span>"
-        f"<div style='margin-top:10px;font-weight:800;color:{INK};font-size:15px'>{topic0['title'][lang]}</div>"
-        f"<p style='margin-top:8px;line-height:1.9;font-size:13.5px;color:{INK}'>{content0[lang]}</p>"
-        f"</div>",
-        unsafe_allow_html=True,
-    )
-    if st.button(tr("edu_listen"), key="edu_play_0", use_container_width=True):
-        with st.spinner(tr("preparing_voice")):
-            audio = synth_voice(content0["ar"])
-        if audio:
-            st.audio(audio, format="audio/mp3")
-            if lang == "en":
-                st.caption(f"{tr('voice_spoken_note')}")
-        else:
-            st.info(f"{tr('voice_unreachable')}\n\n«{content0['ar']}»")
-
-    st.write("")
-    st.markdown(f"<span class='rf-badge'>{tr('edu_badge')}</span>", unsafe_allow_html=True)
-    for topic in EDU_TOPICS[1:]:
+    # All three topics are fully working samples: real bilingual text plus a
+    # spoken version (Kuwaiti dialect in Arabic, a standard voice in English).
+    for i, topic in enumerate(EDU_TOPICS):
+        content = EDU_CONTENT[i]
         st.markdown(
-            f"<div class='rf-card' style='opacity:.65'>"
-            f"<b>{topic['title'][lang]}</b><br><span class='rf-sub'>{topic['hint'][lang]}</span>"
+            f"<div class='rf-card'>"
+            f"<div style='font-weight:800;color:{INK};font-size:15px'>{topic['title'][lang]}</div>"
+            f"<p style='margin-top:8px;line-height:1.9;font-size:13.5px;color:{INK}'>{content[lang]}</p>"
             f"</div>",
             unsafe_allow_html=True,
         )
+        if st.button(tr("edu_listen"), key=f"edu_play_{i}", use_container_width=True):
+            script = content["ar"] if lang == "ar" else content["en"]
+            with st.spinner(tr("preparing_voice")):
+                audio = synth_voice(script, lang=lang)
+            if audio:
+                st.audio(audio, format="audio/mp3")
+            else:
+                st.info(f"{tr('voice_unreachable')}\n\n«{script}»")
+        st.write("")
     bottom_nav("education")
 
 
