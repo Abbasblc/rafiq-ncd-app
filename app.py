@@ -105,6 +105,12 @@ S = {
     "edu_intro": {"ar": "بيصير فيه محتوى قصير ومبسط، بلهجتنا، يرد على الأفكار اللي سمعناها من المرضى والدراسات، بدون ما يحرج أو ينتقد حد",
                   "en": "Short, simple content, in our own dialect, that answers the concerns we've heard from patients and the evidence — without shaming or judging anyone"},
     "back_hint": {"ar": "الرجوع", "en": "Back"},
+    "legend_normal": {"ar": "طبيعي", "en": "Normal"},
+    "legend_border": {"ar": "حدّي", "en": "Borderline"},
+    "legend_high": {"ar": "مرتفع", "en": "High"},
+    "saved_toast": {"ar": "تم الحفظ", "en": "Saved"},
+    "edu_available_badge": {"ar": "متوفر الآن", "en": "Available now"},
+    "edu_listen": {"ar": "🔊 استمع لهذا الموضوع", "en": "🔊 Listen to this topic"},
 }
 
 
@@ -178,6 +184,28 @@ EDU_TOPICS = [
     {"title": {"ar": "الصيام والدوا مع بعض", "en": "Fasting and your medicines together"},
      "hint": {"ar": "كيف نظبط المواعيد وقت الصيام بأمان", "en": "How to safely adjust timing during fasting"}},
 ]
+
+# Full working sample for the first education topic: real text + a spoken
+# version in Kuwaiti dialect, so the education section isn't only a mock-up.
+EDU_CONTENT = {
+    0: {
+        "ar": (
+            "يا بو فهد، وايد ناس يقولون «الدوا يضعف الجسم» أو «إذا بديت فيه ما تقدر توقفه». "
+            "هذا مو صحيح. دوا الضغط والسكر يحافظ على قلبك وكليتك وعيونك على المدى الطويل. "
+            "الجسم ما يصير «معتمد» على الدوا مثل الإدمان — الدوا بس يسوي شغلة الجسم "
+            "ما يقدر يسويها لحاله هالفترة. اللي فعلاً يضر هو قطع الدوا فجأة، "
+            "لأن السكر والضغط يرتفعون بسرعة. فخل الدوا صديقك، مو عدوك."
+        ),
+        "en": (
+            "Many people believe medicine \u201cweakens the body\u201d or that \u201conce you start, "
+            "you can't stop.\u201d That isn't true. Blood pressure and sugar medicine protects your "
+            "heart, kidneys and eyes over the long run. Your body doesn't become \u201cdependent\u201d "
+            "on it like an addiction — the medicine is simply doing a job your body can't do on its "
+            "own right now. What actually causes harm is stopping suddenly, because sugar and pressure "
+            "can spike fast. So think of your medicine as a friend, not an enemy."
+        ),
+    },
+}
 
 # ----------------------------------------------------------------------------
 # State
@@ -372,6 +400,20 @@ def top_bar(title, back_to=None):
                 goto(back_to)
     with cols[1]:
         st.markdown(f"<div class='rf-title'>{title}</div>", unsafe_allow_html=True)
+
+
+def render_legend():
+    st.markdown(
+        f"<div style='display:flex;gap:16px;margin:2px 0 12px 0;font-size:11px;color:{MUTED}'>"
+        f"<span><span style='display:inline-block;width:9px;height:9px;border-radius:999px;"
+        f"background:{GREEN};margin-{'left' if st.session_state.lang=='ar' else 'right'}:5px'></span>{tr('legend_normal')}</span>"
+        f"<span><span style='display:inline-block;width:9px;height:9px;border-radius:999px;"
+        f"background:{AMBER};margin-{'left' if st.session_state.lang=='ar' else 'right'}:5px'></span>{tr('legend_border')}</span>"
+        f"<span><span style='display:inline-block;width:9px;height:9px;border-radius:999px;"
+        f"background:{RED};margin-{'left' if st.session_state.lang=='ar' else 'right'}:5px'></span>{tr('legend_high')}</span>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
 
 
 def bottom_nav(active):
@@ -578,6 +620,7 @@ def screen_medications():
                     "kuwaiti": f"يبه {PATIENT_NAME_AR}، وقت دوا {name}. الحبة {COLOR_LABEL[color_key]['ar']}، {dose} {unit}.",
                 })
                 st.session_state.next_med_id += 1
+                st.toast(tr("saved_toast"), icon="✅")
                 st.rerun()
             else:
                 st.warning(tr("med_warn_fill"))
@@ -599,10 +642,12 @@ def screen_diabetes():
                 "type": reading_type, "value": value,
                 "when_ar": "الآن", "when_en": "Now",
             })
+            st.toast(tr("saved_toast"), icon="✅")
             st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown(f"**{tr('recent_readings')}**")
+    render_legend()
     for h in st.session_state.glucose_log:
         dot = glucose_dot(h["type"], h["value"])
         type_label = GLUCOSE_TYPE_LABEL[h["type"]][lang]
@@ -642,10 +687,12 @@ def screen_bp():
                 "when_ar": f"الآن — {TIME_OF_DAY_LABEL[time_of_day]['ar']}",
                 "when_en": f"Now — {TIME_OF_DAY_LABEL[time_of_day]['en']}",
             })
+            st.toast(tr("saved_toast"), icon="✅")
             st.rerun()
         st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown(f"**{tr('recent_readings')}**")
+    render_legend()
     for h in st.session_state.bp_log:
         dot = bp_dot(h["sys"], h["dia"])
         when = h["when_ar"] if lang == "ar" else h["when_en"]
@@ -662,12 +709,36 @@ def screen_bp():
 def screen_education():
     lang = st.session_state.lang
     top_bar(tr("edu_title"), back_to="home")
-    st.markdown(f"<span class='rf-badge'>{tr('edu_badge')}</span>", unsafe_allow_html=True)
     st.markdown(
-        f"<p class='rf-sub' style='margin-top:10px'>{tr('edu_intro')}</p>",
+        f"<p class='rf-sub' style='margin-top:4px'>{tr('edu_intro')}</p>",
         unsafe_allow_html=True,
     )
-    for topic in EDU_TOPICS:
+
+    # First topic: a fully working sample — real text plus a spoken version
+    # in Kuwaiti dialect, the same voice mechanism the medications screen uses.
+    topic0 = EDU_TOPICS[0]
+    content0 = EDU_CONTENT[0]
+    st.markdown(
+        f"<div class='rf-card'>"
+        f"<span class='rf-badge' style='background:#DCEFE4;color:{GREEN}'>{tr('edu_available_badge')}</span>"
+        f"<div style='margin-top:10px;font-weight:800;color:{INK};font-size:15px'>{topic0['title'][lang]}</div>"
+        f"<p style='margin-top:8px;line-height:1.9;font-size:13.5px;color:{INK}'>{content0[lang]}</p>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+    if st.button(tr("edu_listen"), key="edu_play_0", use_container_width=True):
+        with st.spinner(tr("preparing_voice")):
+            audio = synth_voice(content0["ar"])
+        if audio:
+            st.audio(audio, format="audio/mp3")
+            if lang == "en":
+                st.caption(f"{tr('voice_spoken_note')}")
+        else:
+            st.info(f"{tr('voice_unreachable')}\n\n«{content0['ar']}»")
+
+    st.write("")
+    st.markdown(f"<span class='rf-badge'>{tr('edu_badge')}</span>", unsafe_allow_html=True)
+    for topic in EDU_TOPICS[1:]:
         st.markdown(
             f"<div class='rf-card' style='opacity:.65'>"
             f"<b>{topic['title'][lang]}</b><br><span class='rf-sub'>{topic['hint'][lang]}</span>"
