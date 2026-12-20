@@ -64,10 +64,10 @@ S = {
     "tile_edu": {"ar": "التوعية الصحية", "en": "Health education"},
     "edit_basic_info": {"ar": "تعديل المعلومات الأساسية", "en": "Edit basic information"},
     "nav_home": {"ar": "الرئيسية", "en": "Home"},
-    "nav_meds": {"ar": "الأدوية", "en": "Medications"},
+    "nav_meds": {"ar": "الأدوية", "en": "Meds"},
     "nav_diabetes": {"ar": "السكري", "en": "Diabetes"},
-    "nav_bp": {"ar": "الضغط", "en": "Blood pressure"},
-    "nav_edu": {"ar": "التوعية", "en": "Education"},
+    "nav_bp": {"ar": "الضغط", "en": "BP"},
+    "nav_edu": {"ar": "التوعية", "en": "Learn"},
     "meds_title": {"ar": "الأدوية والتذكيرات", "en": "Medications & reminders"},
     "color_label": {"ar": "اللون", "en": "Color"},
     "time_label": {"ar": "الوقت", "en": "Time"},
@@ -111,6 +111,11 @@ S = {
     "saved_toast": {"ar": "تم الحفظ", "en": "Saved"},
     "edu_available_badge": {"ar": "متوفر الآن", "en": "Available now"},
     "edu_listen": {"ar": "🔊 استمع لهذا الموضوع", "en": "🔊 Listen to this topic"},
+    "trend_label": {"ar": "اتجاه آخر القياسات", "en": "Recent trend"},
+    "no_glucose_yet": {"ar": "ما فيه قياسات سكر مسجلة بعد. سجل أول قياس من فوق.",
+                        "en": "No glucose readings yet. Log your first reading above."},
+    "no_bp_yet": {"ar": "ما فيه قياسات ضغط مسجلة بعد. سجل أول قياس من فوق.",
+                  "en": "No blood-pressure readings yet. Log your first reading above."},
 }
 
 
@@ -307,7 +312,7 @@ def render_style():
         .block-container {{
             direction: {direction};
             max-width: 460px;
-            padding-top: 1.2rem;
+            padding-top: 4.5rem;
             padding-bottom: 5rem;
         }}
         .main p, .main label, .main li, [data-testid="stMarkdownContainer"] {{
@@ -373,6 +378,27 @@ def render_style():
             border-radius: 12px;
             font-weight: 700;
         }}
+        /* Keep tile grids and the bottom nav in a row even on narrow phone
+           screens: Streamlit's default responsive behavior stacks columns
+           vertically below ~640px, which broke the nav and home-screen
+           grid on real phones (this app targets a 460px-wide container).
+           Scoped to .block-container so Streamlit's own header/toolbar
+           layout (which uses the same column markup) is left untouched. */
+        .block-container div[data-testid="stHorizontalBlock"] {{
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 8px;
+        }}
+        .block-container div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {{
+            width: unset !important;
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+        }}
+        .block-container div[data-testid="stHorizontalBlock"] div[data-testid="stButton"] button {{
+            padding-left: 4px;
+            padding-right: 4px;
+            font-size: 12.5px;
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -429,10 +455,42 @@ def bottom_nav(active):
     cols = st.columns(len(items))
     for col, (key, label) in zip(cols, items):
         with col:
-            prefix = "● " if key == active else ""
-            if st.button(prefix + label, key=f"nav_{key}"):
+            is_active = key == active
+            if st.button(label, key=f"nav_{key}", use_container_width=True,
+                         type="primary" if is_active else "secondary"):
                 if key != active:
                     goto(key)
+
+
+def render_sparkline(values, colors, width=280, height=46):
+    """A tiny inline trend line (oldest -> newest, left to right) with each
+    point colored by its clinical status, so a glance shows whether readings
+    are drifting up, down, or holding steady."""
+    if len(values) < 2:
+        return
+    lo, hi = min(values), max(values)
+    rng = (hi - lo) or 1
+    n = len(values)
+    step = (width - 16) / (n - 1)
+    pts = []
+    for i, v in enumerate(values):
+        x = 8 + i * step
+        y = height - 8 - ((v - lo) / rng) * (height - 16)
+        pts.append((x, y))
+    path = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    circles = "".join(
+        f"<circle cx='{x:.1f}' cy='{y:.1f}' r='3.5' fill='{c}' stroke='white' stroke-width='1'/>"
+        for (x, y), c in zip(pts, colors)
+    )
+    st.markdown(
+        f"<div style='margin:2px 0 14px 0'>"
+        f"<div style='font-size:11px;color:{MUTED};margin-bottom:4px'>{tr('trend_label')}</div>"
+        f"<svg viewBox='0 0 {width} {height}' style='width:100%;height:{height}px;display:block'>"
+        f"<polyline points='{path}' fill='none' stroke='{TEAL}' stroke-width='2'/>"
+        f"{circles}"
+        f"</svg></div>",
+        unsafe_allow_html=True,
+    )
 
 
 # ----------------------------------------------------------------------------
@@ -647,18 +705,29 @@ def screen_diabetes():
         st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown(f"**{tr('recent_readings')}**")
-    render_legend()
-    for h in st.session_state.glucose_log:
-        dot = glucose_dot(h["type"], h["value"])
-        type_label = GLUCOSE_TYPE_LABEL[h["type"]][lang]
-        when = h["when_ar"] if lang == "ar" else h["when_en"]
+    if not st.session_state.glucose_log:
         st.markdown(
-            f"<div class='rf-card' style='display:flex;align-items:center;padding:12px 14px'>"
-            f"<span class='rf-dot' style='background:{dot}'></span>"
-            f"<div><b>{h['value']} mg/dL</b> — {type_label}<br><span class='rf-sub'>{when}</span></div>"
-            f"</div>",
+            f"<div class='rf-card' style='text-align:center;color:{MUTED};font-size:13px'>{tr('no_glucose_yet')}</div>",
             unsafe_allow_html=True,
         )
+    else:
+        render_legend()
+        trend = list(reversed(st.session_state.glucose_log[:7]))
+        render_sparkline(
+            [h["value"] for h in trend],
+            [glucose_dot(h["type"], h["value"]) for h in trend],
+        )
+        for h in st.session_state.glucose_log:
+            dot = glucose_dot(h["type"], h["value"])
+            type_label = GLUCOSE_TYPE_LABEL[h["type"]][lang]
+            when = h["when_ar"] if lang == "ar" else h["when_en"]
+            st.markdown(
+                f"<div class='rf-card' style='display:flex;align-items:center;padding:12px 14px'>"
+                f"<span class='rf-dot' style='background:{dot}'></span>"
+                f"<div><b>{h['value']} mg/dL</b> — {type_label}<br><span class='rf-sub'>{when}</span></div>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
     bottom_nav("diabetes")
 
 
@@ -692,17 +761,28 @@ def screen_bp():
         st.markdown("</div>", unsafe_allow_html=True)
 
     st.markdown(f"**{tr('recent_readings')}**")
-    render_legend()
-    for h in st.session_state.bp_log:
-        dot = bp_dot(h["sys"], h["dia"])
-        when = h["when_ar"] if lang == "ar" else h["when_en"]
+    if not st.session_state.bp_log:
         st.markdown(
-            f"<div class='rf-card' style='display:flex;align-items:center;padding:12px 14px'>"
-            f"<span class='rf-dot' style='background:{dot}'></span>"
-            f"<div><b>{h['sys']} / {h['dia']} mmHg</b><br><span class='rf-sub'>{when}</span></div>"
-            f"</div>",
+            f"<div class='rf-card' style='text-align:center;color:{MUTED};font-size:13px'>{tr('no_bp_yet')}</div>",
             unsafe_allow_html=True,
         )
+    else:
+        render_legend()
+        trend = list(reversed(st.session_state.bp_log[:7]))
+        render_sparkline(
+            [h["sys"] for h in trend],
+            [bp_dot(h["sys"], h["dia"]) for h in trend],
+        )
+        for h in st.session_state.bp_log:
+            dot = bp_dot(h["sys"], h["dia"])
+            when = h["when_ar"] if lang == "ar" else h["when_en"]
+            st.markdown(
+                f"<div class='rf-card' style='display:flex;align-items:center;padding:12px 14px'>"
+                f"<span class='rf-dot' style='background:{dot}'></span>"
+                f"<div><b>{h['sys']} / {h['dia']} mmHg</b><br><span class='rf-sub'>{when}</span></div>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
     bottom_nav("bp")
 
 
