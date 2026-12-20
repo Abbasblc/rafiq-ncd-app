@@ -364,6 +364,24 @@ def render_style():
             padding-top: 4.5rem;
             padding-bottom: 5rem;
         }}
+        /* On a laptop/desktop-width screen, frame the app like a real
+           device instead of a narrow column lost in empty page margins:
+           a soft neutral backdrop behind an elevated, rounded "phone"
+           card holding the actual content, so opening the link feels
+           like opening an app rather than a website. */
+        @media (min-width: 641px) {{
+            .stApp {{
+                background: #EBE7DE;
+            }}
+            .block-container {{
+                margin-top: 2.6rem;
+                margin-bottom: 2.6rem;
+                background: {CREAM};
+                border-radius: 30px;
+                box-shadow: 0 30px 70px -20px rgba(11,79,74,.30), 0 2px 14px rgba(28,43,42,.08);
+                border: 1px solid #FFFFFF;
+            }}
+        }}
         .main p, .main label, .main li, [data-testid="stMarkdownContainer"] {{
             font-family: 'Tajawal', sans-serif;
         }}
@@ -373,6 +391,7 @@ def render_style():
             border-radius: 16px;
             padding: 16px;
             margin-bottom: 14px;
+            box-shadow: 0 2px 10px -4px rgba(28,43,42,.08);
         }}
         .rf-banner {{
             background: #FDEEE7;
@@ -424,8 +443,37 @@ def render_style():
         }}
         .rf-dot {{ width:10px; height:10px; border-radius:999px; display:inline-block; margin-left:8px; margin-right:8px; }}
         div[data-testid="stButton"] button {{
-            border-radius: 12px;
+            border-radius: 14px;
             font-weight: 700;
+            transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease, border-color .12s ease;
+        }}
+        div[data-testid="stButton"] button[kind="primary"] {{
+            background-color: {TEAL};
+            border: 1px solid {TEAL_DARK};
+            box-shadow: 0 4px 14px -5px rgba(15,107,100,.55);
+        }}
+        div[data-testid="stButton"] button[kind="primary"]:hover {{
+            background-color: {TEAL_DARK};
+            box-shadow: 0 6px 18px -5px rgba(15,107,100,.6);
+            transform: translateY(-1px);
+        }}
+        div[data-testid="stButton"] button[kind="primary"]:active {{
+            transform: translateY(0);
+            box-shadow: 0 2px 8px -4px rgba(15,107,100,.6);
+        }}
+        div[data-testid="stButton"] button[kind="secondary"] {{
+            background-color: #FFFFFF;
+            border: 1px solid {BORDER};
+            color: {INK};
+        }}
+        div[data-testid="stButton"] button[kind="secondary"]:hover {{
+            border-color: {TEAL};
+            color: {TEAL_DARK};
+            background-color: #F2F7F6;
+            transform: translateY(-1px);
+        }}
+        div[data-testid="stButton"] button[kind="secondary"]:active {{
+            transform: translateY(0);
         }}
         /* Keep tile grids and the bottom nav in a row even on narrow phone
            screens: Streamlit's default responsive behavior stacks columns
