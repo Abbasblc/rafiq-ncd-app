@@ -1,0 +1,2 @@
+streamlit>=1.37
+gTTS>=2.5
